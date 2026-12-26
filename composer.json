@@ -1,0 +1,7 @@
+{
+  "name": "kopair-com/kopair-sdk",
+  "description": "Site events, visitor identity and experiments for kopair",
+  "license": "Apache-2.0",
+  "require": {"php": ">=8.1", "ext-curl": "*"},
+  "autoload": {"psr-4": {"Kopair\\": "php/src/"}}
+}

@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kopair-server"
+version = "0.2.0"
+description = "Site events, visitor identity and experiments for kopair"
+requires-python = ">=3.9"
+license = {text = "Apache-2.0"}
+
+[tool.setuptools]
+py-modules = ["kopair"]

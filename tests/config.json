@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "client_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+  "issued_at": 1790000000,
+  "experiments": {
+    "checkout": {
+      "id": "8f5e049b-d339-4072-b868-3ccae3b60e01",
+      "salt": "test-salt",
+      "ttl": 900,
+      "grant": "fixture",
+      "paths": [
+        "/pay"
+      ],
+      "rules": [
+        {
+          "op": "any",
+          "conditions": [
+            {
+              "field": "country",
+              "values": [
+                "DE"
+              ]
+            },
+            {
+              "op": "all",
+              "conditions": [
+                {
+                  "field": "viewport",
+                  "values": [
+                    "mobile"
+                  ]
+                },
+                {
+                  "field": "language",
+                  "values": [
+                    "ru"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "external": false,
+      "variants": [
+        {
+          "label": "A",
+          "until": 2346,
+          "visual": false
+        },
+        {
+          "label": "B",
+          "until": 6000,
+          "visual": false
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+node_modules/
+vendor/
+.env
+.idea/
+.vscode/
+.build/
+.swiftpm/
+.gradle/
+.kotlin/
+local.properties
+*.xcuserstate
+xcuserdata/

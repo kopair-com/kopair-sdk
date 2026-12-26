@@ -1,0 +1,44 @@
+const {Kopair, KopairError} = require('../node');
+const assert = require('node:assert/strict');
+(async () => {
+  const kp = new Kopair(process.env.TEST_KEY, {baseUrl: process.env.TEST_URL});
+  const local = (id, context={country:'DE'}) => kp.getVariant('checkout', id, {path:'/pay',context});
+  assert.equal(await kp.ready(),true);
+  for (let i=0; i<100; i++) {
+    const d = local('user_123');
+    assert.equal(d.variant,'B');
+    assert.equal(JSON.parse(d.decision_id.slice(3)).u,'de65f47a-0c5c-974f-d0e1-70029a2cfced');
+  }
+  assert.equal((local('a',{language:'ru',viewport:'mobile'})).variant,'A');
+  assert.equal((local('c')).variant,null);
+  assert.equal((local('a',{})).variant,null);
+  assert.equal((kp.getVariant('checkout','a')).variant,null);
+  assert.equal((local('a')).variant,'A');
+  await kp.identify('a','user_123');
+  assert.equal((local('a')).variant,'A');
+  assert.equal((local('a',{})).variant,null);
+  assert.equal((local('c')).variant,null);
+  await kp.refreshLocal();
+  await assert.rejects(kp.refreshLocal(), {status:503});
+  assert.equal((local('a')).variant,'A');
+  await assert.rejects(kp.refreshLocal(), {status:403});
+  assert.equal((local('a')).variant,null);
+  kp.stopLocal();
+  const fresh = await Kopair.init({key:process.env.TEST_KEY, baseUrl:process.env.TEST_URL, refreshInterval:0});
+  const results = Array.from({length:20}, () => fresh.getVariant('checkout','a',{path:'/pay',context:{country:'DE'}}));
+  assert.ok(results.every(d => d.variant === 'A'));
+  assert.equal(new Set(results.map(d=>d.decision_id)).size,results.length);
+  fresh.stopLocal();
+  const web = await kp.getVariantRemote('checkout', 'visitor', {path:'/checkout'});
+  assert.equal(web.variant, 'A');
+  assert.equal(web.visual_changes, true);
+  const d = await kp.getVariantRemote('signup', 'visitor', {path:'/start', variant:'B', context:{language:'en'}});
+  assert.equal(d.variant, 'B');
+  assert.equal((await kp.exposure(d.decision_id)).accepted, 2);
+  assert.equal((await kp.track('visitor', 'purchase', 'signup')).accepted, 1);
+  assert.equal((await kp.getVariantRemote('signup', 'other', {path:'/start'})).variant, null);
+  assert.equal((await kp.identify('visitor','anon')).accepted,1);
+  assert.equal((await kp.track('visitor','signup',{sessionId:'s1',eventId:'e1',anonymousId:'anon'})).conversions,0);
+  await assert.rejects(kp.identify('other', 'anon'), e => e instanceof KopairError && e.status === 409);
+  assert.equal((await kp.track('user_123', 'purchase')).accepted, 1);
+})().catch(error => {console.error(error); process.exitCode = 1;});
